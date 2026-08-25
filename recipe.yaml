@@ -1,0 +1,62 @@
+{{ $architecture := or .architecture "amd64" }}
+{{ $suite := or .suite "trixie" }}
+{{ $hostname := or .hostname "debian-custom" }}
+{{ $username := or .username "admin" }}
+{{ $image := or .image (printf "%s-%s-%s.tar.gz" $hostname $suite $architecture) }}
+
+architecture: {{ $architecture }}
+
+actions:
+  - action: debootstrap
+    description: Bootstrap Debian base system
+    suite: {{ $suite }}
+    components:
+      - main
+    mirror: https://deb.debian.org/debian
+    variant: minbase
+
+  - action: apt
+    description: Install packages required by every image
+    packages:
+      - sudo
+      - openssh-server
+      - adduser
+      - systemd-sysv
+      # Add your organisation's packages below
+      - curl
+      - ca-certificates
+
+  - action: run
+    description: Create the default user (no password, SSH key only)
+    chroot: true
+    script: scripts/setup-user.sh
+    environment:
+      USERNAME: {{ $username }}
+
+  - action: overlay
+    description: Grant passwordless sudo to the default user
+    source: overlays/sudo
+
+  - action: overlay
+    description: Install the organisation's SSH public key(s) for the default user
+    source: overlays/ssh-key
+    destination: /home/{{ $username }}/.ssh
+
+  - action: run
+    description: Fix ownership/permissions on the injected SSH key and set the hostname
+    chroot: true
+    command: |
+      chown -R {{ $username }}:{{ $username }} /home/{{ $username }}/.ssh
+      chmod 700 /home/{{ $username }}/.ssh
+      chmod 600 /home/{{ $username }}/.ssh/authorized_keys
+      echo {{ $hostname }} > /etc/hostname
+
+  - action: run
+    description: Run any extra organisation-specific customisation
+    chroot: true
+    script: scripts/customize.sh
+
+  - action: pack
+    description: Pack rootfs contents to a tarball
+    file: {{ $image }}
+    compression: gz
