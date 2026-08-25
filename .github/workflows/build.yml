@@ -1,11 +1,5 @@
 name: Build custom Debian image
 
-env:
-  # Built and published directly by go-debos/debos's own CI (not a
-  # third-party mirror). "main" tracks the latest upstream main branch;
-  # pin to a release tag (e.g. "0.0.1") for reproducible builds.
-  DEBOS_IMAGE: ghcr.io/go-debos/debos:main
-
 on:
   push:
     branches: [main]
@@ -36,30 +30,22 @@ jobs:
       - name: Checkout recipe
         uses: actions/checkout@v7
 
-      - name: Inject organisation SSH public key
-        env:
-          SSH_PUBLIC_KEY: ${{ secrets.IMAGE_SSH_PUBLIC_KEY }}
+      - name: Require SSH key secret
         run: |
-          if [ -z "${SSH_PUBLIC_KEY}" ]; then
+          if [ -z "${{ secrets.IMAGE_SSH_PUBLIC_KEY }}" ]; then
             echo "::error::Add the org's public key as the IMAGE_SSH_PUBLIC_KEY repository secret before building."
             exit 1
           fi
-          printf '%s\n' "${SSH_PUBLIC_KEY}" > overlays/ssh-key/authorized_keys
 
-      - name: Build image with debos
-        run: |
-          docker run --rm --privileged \
-            --device /dev/kvm \
-            -v "$(pwd)":/recipes -w /recipes \
-            --tmpfs /scratch:exec --tmpfs /run \
-            -e SYSTEMD_NSPAWN_UNIFIED_HIERARCHY=1 \
-            ${{ env.DEBOS_IMAGE }} -v \
-            --fakemachine-backend=kvm \
-            -t architecture:${{ inputs.architecture || 'amd64' }} \
-            -t suite:${{ inputs.suite || 'trixie' }} \
-            -t hostname:${{ inputs.hostname || 'debian-custom' }} \
-            -t username:${{ inputs.username || 'admin' }} \
-            recipe.yaml
+      - name: Build image
+        uses: rajasekharponakala/debos-build-action@main
+        with:
+          recipe: recipe.yaml
+          architecture: ${{ inputs.architecture || 'amd64' }}
+          suite: ${{ inputs.suite || 'trixie' }}
+          hostname: ${{ inputs.hostname || 'debian-custom' }}
+          username: ${{ inputs.username || 'admin' }}
+          ssh-public-key: ${{ secrets.IMAGE_SSH_PUBLIC_KEY }}
 
       - name: Upload built image
         uses: actions/upload-artifact@v7
