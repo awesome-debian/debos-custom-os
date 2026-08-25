@@ -2,8 +2,8 @@
 
 Template repository for building a custom Debian OS image via GitHub
 Actions, using [debos](https://github.com/go-debos/debos). No Go code, no
-custom tooling — the workflow just runs the official `godebos/debos`
-Docker image against `recipe.yaml`.
+custom tooling — the workflow runs `ghcr.io/go-debos/debos`, the container
+image published directly by upstream's own CI, against `recipe.yaml`.
 
 ## Use this for your organisation
 

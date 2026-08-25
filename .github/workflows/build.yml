@@ -1,5 +1,11 @@
 name: Build custom Debian image
 
+env:
+  # Built and published directly by go-debos/debos's own CI (not a
+  # third-party mirror). "main" tracks the latest upstream main branch;
+  # pin to a release tag (e.g. "0.0.1") for reproducible builds.
+  DEBOS_IMAGE: ghcr.io/go-debos/debos:main
+
 on:
   push:
     branches: [main]
@@ -47,7 +53,7 @@ jobs:
             -v "$(pwd)":/recipes -w /recipes \
             --tmpfs /scratch:exec --tmpfs /run \
             -e SYSTEMD_NSPAWN_UNIFIED_HIERARCHY=1 \
-            godebos/debos -v \
+            ${{ env.DEBOS_IMAGE }} -v \
             --fakemachine-backend=kvm \
             -t architecture:${{ inputs.architecture || 'amd64' }} \
             -t suite:${{ inputs.suite || 'trixie' }} \
