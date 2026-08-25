@@ -38,7 +38,7 @@ jobs:
           fi
 
       - name: Build image
-        uses: rajasekharponakala/debos-build-action@main
+        uses: awesome-debian/debos-build-action@main
         with:
           recipe: recipe.yaml
           architecture: ${{ inputs.architecture || 'amd64' }}
