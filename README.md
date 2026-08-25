@@ -37,6 +37,14 @@ and the `image-partition`/`raw` examples in the
 the extra actions needed. Not included here to keep the default build fast;
 add it when you actually need a bootable image.
 
+## Fresher package versions (optional)
+
+Debian stable freezes packages at release. `scripts/customize.sh` has a
+commented-out block that adds the
+[latest-debs](https://latest-debs.github.io) apt repo, which repackages
+fast-moving CLI tools (uv, neovim, lazygit, ripgrep, ...) within hours of
+upstream release. Uncomment it and adjust the package list to pull those in.
+
 ## Multiple variants
 
 For more than one image (e.g. `edge` vs `server`), copy `recipe.yaml` to

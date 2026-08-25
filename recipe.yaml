@@ -55,6 +55,8 @@ actions:
     description: Run any extra organisation-specific customisation
     chroot: true
     script: scripts/customize.sh
+    environment:
+      SUITE: {{ $suite }}
 
   - action: pack
     description: Pack rootfs contents to a tarball
