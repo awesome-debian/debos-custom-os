@@ -1,0 +1,32 @@
+name: Report build failures
+
+on:
+  workflow_run:
+    workflows: ["Build custom Debian image"]
+    types: [completed]
+
+permissions:
+  issues: write
+
+jobs:
+  report:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open or update the build-failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          set -euo pipefail
+          BODY="Build failed: $RUN_URL"
+
+          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --label build-failure --state open --json number --jq '.[0].number' || true)"
+          if [ -n "$existing" ] && [ "$existing" != "null" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$BODY"
+          else
+            gh label create build-failure --repo "$GITHUB_REPOSITORY" --force >/dev/null 2>&1 || true
+            gh issue create --repo "$GITHUB_REPOSITORY" \
+              --title "Build failed — run #${{ github.event.workflow_run.id }}" \
+              --label build-failure --body "$BODY"
+          fi

@@ -23,6 +23,9 @@ on:
         type: string
         default: admin
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -54,3 +57,25 @@ jobs:
           path: |
             *.tar.gz
             *.img
+
+      - name: Publish as a GitHub Release
+        # Workflow artifacts expire after 90 days; a Release makes each
+        # successful build a permanent, versioned download instead.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.suite || 'trixie' }}-${{ inputs.architecture || 'amd64' }}-$(date +%Y%m%d)-${GITHUB_SHA::7}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::Release $TAG already exists; skipping publish"
+            exit 0
+          fi
+          shopt -s nullglob
+          files=(*.tar.gz *.img)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "::error::No built image files found to publish"
+            exit 1
+          fi
+          gh release create "$TAG" "${files[@]}" \
+            --title "$TAG" \
+            --notes "Built from ${GITHUB_SHA} on $(date -u +%Y-%m-%dT%H:%M:%SZ)."
