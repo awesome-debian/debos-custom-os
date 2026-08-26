@@ -64,6 +64,7 @@ jobs:
           hooks-dir: iso/hooks
           boot-splash: branding/boot-splash.png
           plymouth-theme-dir: branding/plymouth
+          console-autologin-user: admin
           output-name: swecha-ai-os
 
       - name: Upload built ISO
