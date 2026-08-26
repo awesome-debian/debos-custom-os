@@ -1,3 +1,4 @@
 overlays/ssh-key/authorized_keys
+overlays/swecha/usr/local/bin/swecha
 *.tar.gz
 *.img

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=App Stack
+Comment=Install browsers, office, dev tools, and more
+Exec=x-terminal-emulator -e swecha apps status
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;

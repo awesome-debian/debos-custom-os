@@ -40,6 +40,24 @@ and the `image-partition`/`raw` examples in the
 the extra actions needed. Not included here to keep the default build fast;
 add it when you actually need a bootable image.
 
+## Post-install app stack
+
+Every image ships [`swecha`](https://code.swecha.org/ranjithraj/swecha-cli)
+(AGPLv3), built fresh from source at CI time and dropped into
+`/usr/local/bin`. It's a post-*install* tool, not a build-time one — after
+the image boots, the admin user gets a login hint pointing at
+`swecha apps status`, an interactive TUI that detects installed software
+against a curated catalog and walks through installing what's missing
+(browsers, office, dev tooling, ...), with commands auto-localized to
+whatever package manager the image uses. A `.desktop` launcher is included
+too, for recipes that add a graphical desktop on top of this template's
+default headless base.
+
+This bakes in Swecha's own opinionated tool catalog — right for Swecha's
+images, not a generic "bring your own app list" mechanism. To swap in your
+own catalog, fork `swecha-cli` and repoint the clone URL in
+`.github/workflows/build.yml`.
+
 ## Fresher package versions (optional)
 
 Debian stable freezes packages at release. `scripts/customize.sh` has a

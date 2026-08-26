@@ -51,6 +51,10 @@ actions:
       chmod 600 /home/{{ $username }}/.ssh/authorized_keys
       echo {{ $hostname }} > /etc/hostname
 
+  - action: overlay
+    description: Install the swecha app-stack CLI and its post-install launcher
+    source: overlays/swecha
+
   - action: run
     description: Run any extra organisation-specific customisation
     chroot: true

@@ -40,6 +40,20 @@ jobs:
             exit 1
           fi
 
+      - name: Clone swecha app-stack CLI
+        run: git clone --depth=1 https://code.swecha.org/ranjithraj/swecha-cli.git /tmp/swecha-cli
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: /tmp/swecha-cli/go.mod
+
+      - name: Build swecha and place it in the overlay
+        run: |
+          set -euo pipefail
+          (cd /tmp/swecha-cli && go build -o swecha .)
+          install -D -m 0755 /tmp/swecha-cli/swecha overlays/swecha/usr/local/bin/swecha
+
       - name: Build image
         uses: awesome-debian/debos-build-action@main
         with:
