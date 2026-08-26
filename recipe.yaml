@@ -29,9 +29,7 @@ actions:
   - action: run
     description: Create the default user (no password, SSH key only)
     chroot: true
-    script: scripts/setup-user.sh
-    environment:
-      USERNAME: {{ $username }}
+    script: scripts/setup-user.sh {{ $username }}
 
   - action: overlay
     description: Grant passwordless sudo to the default user
@@ -58,9 +56,7 @@ actions:
   - action: run
     description: Run any extra organisation-specific customisation
     chroot: true
-    script: scripts/customize.sh
-    environment:
-      SUITE: {{ $suite }}
+    script: scripts/customize.sh {{ $suite }}
 
   - action: pack
     description: Pack rootfs contents to a tarball

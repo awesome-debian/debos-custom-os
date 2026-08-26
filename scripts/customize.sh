@@ -1,6 +1,8 @@
 #!/bin/sh
 set -e
 
+SUITE="$1"
+
 # Put organisation-specific customisation here: extra repos, branding,
 # systemd units, config files, etc. Left empty on purpose.
 
