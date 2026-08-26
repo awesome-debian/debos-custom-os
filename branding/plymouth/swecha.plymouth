@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Swecha AI OS
+Description=Swecha AI OS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/swecha
+ScriptFile=/usr/share/plymouth/themes/swecha/swecha.script

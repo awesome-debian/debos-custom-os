@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+
+adduser --gecos admin --disabled-password admin
+adduser admin sudo
+mkdir -p /home/admin/.ssh

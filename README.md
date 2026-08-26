@@ -66,6 +66,27 @@ commented-out block that adds the
 fast-moving CLI tools (uv, neovim, lazygit, ripgrep, ...) within hours of
 upstream release. Uncomment it and adjust the package list to pull those in.
 
+## Swecha AI OS (bootable ISO)
+
+`.github/workflows/build-iso.yml` builds a separate, actual bootable
+`.iso` — not the rootfs tarball above — using
+[`live-build-iso-action`](https://github.com/awesome-debian/live-build-iso-action)
+(Debian's own `live-build`, not debos; debos has no ISO/bootloader support).
+It's a fixed product ("Swecha AI OS"), not a per-org template like
+`recipe.yaml`:
+
+- `iso/packages.list.chroot` + `iso/hooks/` — packages and the admin-user
+  setup for the live filesystem.
+- `overlays/sudo` + `overlays/swecha` are reused as-is for the ISO's
+  includes (same sudo rule, same `swecha` app-stack CLI, same login hint).
+- `branding/boot-splash.png` — the GRUB boot-menu background.
+- `branding/plymouth/` — the animated boot splash (a Plymouth `script`
+  theme built from `Swecha_Logo_English.png`).
+
+Same `IMAGE_SSH_PUBLIC_KEY` secret as the tarball build. Runs on push to
+`main` (when `iso/`, `branding/`, or `overlays/` change) or manually via
+**Actions → Build Swecha AI OS ISO → Run workflow**.
+
 ## Multiple variants
 
 For more than one image (e.g. `edge` vs `server`), copy `recipe.yaml` to

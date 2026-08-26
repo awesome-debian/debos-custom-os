@@ -1,0 +1,87 @@
+name: Build Swecha AI OS ISO
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - iso/**
+      - branding/**
+      - overlays/**
+      - .github/workflows/build-iso.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout recipe
+        uses: actions/checkout@v7
+
+      - name: Require SSH key secret
+        run: |
+          if [ -z "${{ secrets.IMAGE_SSH_PUBLIC_KEY }}" ]; then
+            echo "::error::Add the org's public key as the IMAGE_SSH_PUBLIC_KEY repository secret before building."
+            exit 1
+          fi
+
+      - name: Clone swecha app-stack CLI
+        run: git clone --depth=1 https://code.swecha.org/ranjithraj/swecha-cli.git /tmp/swecha-cli
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: /tmp/swecha-cli/go.mod
+
+      - name: Build swecha and place it in the overlay
+        run: |
+          set -euo pipefail
+          (cd /tmp/swecha-cli && go build -o swecha .)
+          install -D -m 0755 /tmp/swecha-cli/swecha overlays/swecha/usr/local/bin/swecha
+
+      - name: Stage ISO includes (merge overlays + inject SSH key)
+        env:
+          SSH_PUBLIC_KEY: ${{ secrets.IMAGE_SSH_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p .iso-includes
+          cp -a overlays/sudo/. .iso-includes/
+          cp -a overlays/swecha/. .iso-includes/
+          install -d -m 0700 .iso-includes/home/admin/.ssh
+          printf '%s\n' "$SSH_PUBLIC_KEY" > .iso-includes/home/admin/.ssh/authorized_keys
+          chmod 600 .iso-includes/home/admin/.ssh/authorized_keys
+
+      - name: Build ISO
+        id: build
+        uses: awesome-debian/live-build-iso-action@main
+        with:
+          distribution: trixie
+          architecture: amd64
+          package-list: iso/packages.list.chroot
+          includes-dir: .iso-includes
+          hooks-dir: iso/hooks
+          boot-splash: branding/boot-splash.png
+          plymouth-theme-dir: branding/plymouth
+          output-name: swecha-ai-os
+
+      - name: Upload built ISO
+        uses: actions/upload-artifact@v7
+        with:
+          name: swecha-ai-os-iso
+          path: ${{ steps.build.outputs.iso-path }}
+
+      - name: Publish as a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="swecha-ai-os-$(date +%Y%m%d)-${GITHUB_SHA::7}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::Release $TAG already exists; skipping publish"
+            exit 0
+          fi
+          gh release create "$TAG" "${{ steps.build.outputs.iso-path }}" \
+            --title "$TAG" \
+            --notes "Built from ${GITHUB_SHA} on $(date -u +%Y-%m-%dT%H:%M:%SZ)."

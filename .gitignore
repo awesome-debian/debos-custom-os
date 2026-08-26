@@ -1,4 +1,6 @@
 overlays/ssh-key/authorized_keys
 overlays/swecha/usr/local/bin/swecha
+.iso-includes/
 *.tar.gz
 *.img
+*.iso
